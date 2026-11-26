@@ -17,6 +17,8 @@ h1{font-size:20px;margin:0 0 4px}.hint{color:var(--hint);font-size:14px;margin-b
 h3{font-size:15px;color:var(--hint);font-weight:600;margin:12px 0 6px}
 .qty{scroll-margin-bottom:96px;margin-top:16px;background:var(--card);border-radius:14px;padding:12px;display:none}
 .qty h2{font-size:16px;margin:0 0 10px}.opts{display:flex;flex-wrap:wrap;gap:8px}
+.addon{display:none;align-items:center;gap:10px;margin:0 0 12px;cursor:pointer;font-size:15px}
+.addon input{width:20px;height:20px;accent-color:var(--acc)}
 .opt{padding:10px 14px;border-radius:10px;background:var(--bg);cursor:pointer;border:2px solid transparent}
 .opt.sel{border-color:var(--acc)}
 .cart{margin-top:16px;padding:0;list-style:none}.cart li{margin:6px 0;display:flex;align-items:center;gap:10px}
@@ -29,7 +31,7 @@ button.done:disabled{background:var(--card);color:var(--hint)}
 <div class="grid" id="grid"></div>
 <h3>🍬 Сладкое</h3><div class="grid" id="grid3"></div>
 <h3>🥤 Напитки</h3><div class="grid" id="grid2"></div>
-<div class="qty" id="qty"><h2 id="qtitle"></h2><div class="opts" id="opts"></div></div>
+<div class="qty" id="qty"><h2 id="qtitle"></h2><label class="addon" id="cheeseWrap"><input type="checkbox" id="cheeseCheck" checked>С творожным сыром</label><div class="opts" id="opts"></div></div>
 <ul class="cart" id="cart"></ul><div class="total" id="total"></div>
 <button class="done" id="done" disabled>Готово</button>
 <div class="result" id="result"></div>
@@ -38,8 +40,7 @@ const items=[
  {e:"",svg:'<svg viewBox="0 0 44 40" width="40" height="36"><ellipse cx="15" cy="29" rx="12" ry="3" fill="#000" opacity=".13"/><ellipse cx="30" cy="28" rx="12" ry="3" fill="#000" opacity=".13"/><g transform="translate(15 22) rotate(-66) scale(1.2,1.05)"><path d="M0-13C8-6 8 6 0 13C-8 6-8-6 0-13Z" fill="#c98b55" stroke="#8a5528" stroke-width="1.3"/><path d="M-3-6q1.5 2 .5 4M2.5-8q1.5 3 0 6M-1.5 3q1.5 2 0 4.5M3 2q1 2-.5 3.5" stroke="#a46a38" stroke-width="1.1" fill="none" stroke-linecap="round"/></g><g transform="translate(30 20) rotate(60) scale(1.2,1.05)"><path d="M0-13C8-6 8 6 0 13C-8 6-8-6 0-13Z" fill="#c98b55" stroke="#8a5528" stroke-width="1.3"/><path d="M-3-6q1.5 2 .5 4M2.5-8q1.5 3 0 6M-1.5 3q1.5 2 0 4.5M3 2q1 2-.5 3.5" stroke="#a46a38" stroke-width="1.1" fill="none" stroke-linecap="round"/></g></svg>',n:"Миндаль",o:[["2 шт.",15],["3 шт.",22],["5 шт.",37],["6 шт.",45],["7 шт.",52],["8 шт.",60]]},
  {e:"",svg:'<svg viewBox="0 0 40 40" width="36" height="36"><ellipse cx="20" cy="20" rx="16" ry="15" fill="#c9a06a" stroke="#7a5230" stroke-width="1.5"/><path d="M20 5v30" stroke="#7a5230" stroke-width="1.8"/><path d="M9 13q4 2 2 6t3 6M12 28q3-1 5 2M14 9q2 3 4 2M31 13q-4 2-2 6t-3 6M28 28q-3-1-5 2M26 9q-2 3-4 2" stroke="#8f6337" stroke-width="1.3" fill="none" stroke-linecap="round"/></svg>',n:"Грецкий",o:[["1 шт.",33],["2 шт.",65]]},
  {e:"🍎",n:"Яблоко",o:[["1 шт.",75]]},
- {e:"🍘",n:"Хлебец",o:[["1 шт.",35],["2 шт.",70],["3 шт.",105]]},
- {e:"🍘",n:"Хлебец с творожным сыром",label:"Хлебец с сыром",o:[["1 шт.",60],["2 шт.",120],["3 шт.",180]]},
+ {e:"🍘",n:"Хлебец",cheese:true,o:[["1 шт.",35,60],["2 шт.",70,120],["3 шт.",105,180]]},
  {e:"🍊",n:"Мандарин",s:.65,o:[["1 шт.",40]]},
  {e:"🍊",n:"Апельсин",o:[["1 шт.",150],["½",75]]},
  {e:"🥝",n:"Киви",o:[["1 шт.",45]]},
@@ -52,31 +53,36 @@ const items=[
  {d:1,e:"🥛",n:"Кефир",o:[["½ стакана",65],["стакан",130]]},
  {d:1,e:"☕",n:"Капучино",o:[["на обычном молоке",120],["на безлактозном",120],["на миндальном",60],["на овсяном",110]]},
  {d:1,e:"",svg:'<svg viewBox="0 0 40 40" width="34" height="34"><ellipse cx="18" cy="35" rx="13" ry="2.5" fill="#000" opacity=".13"/><path d="M7 12h22v14a8 8 0 0 1-8 8h-6a8 8 0 0 1-8-8z" fill="#f4efe9" stroke="#8a6a52" stroke-width="1.4"/><path d="M29 16h2a4 4 0 0 1 0 8h-2" fill="none" stroke="#8a6a52" stroke-width="1.6"/><ellipse cx="18" cy="13" rx="10.5" ry="2.6" fill="#7b4a2a"/><path d="M14 8c-1-2 1-3 0-5M20 8c-1-2 1-3 0-5" stroke="#bbb" stroke-width="1.2" fill="none" stroke-linecap="round"/></svg>',n:"Какао",o:[["200 мл без сахара",120],["250 мл с сахаром",215]]}];
-const cart={};let cur=null;
+const cart={};let cur=null,cheeseChecked=true;
 const grid=document.getElementById('grid'),grid2=document.getElementById('grid2'),grid3=document.getElementById('grid3');
 items.forEach((it,i)=>{const d=document.createElement('div');d.className='tile'+(it.d===1?' drink':it.d===2?' sweet':'');
- d.innerHTML=`<div class="e"${it.s?` style="transform:scale(${it.s})"`:''}>${it.svg||it.e}</div><div class="n">${it.label||it.n}</div><div class="c">${it.o[0][1]}+ ккал</div>`;
+ d.innerHTML=`<div class="e"${it.s?` style="transform:scale(${it.s})"`:''}>${it.svg||it.e}</div><div class="n">${it.label||it.n}</div><div class="c">${it.cheese?'35/60 ккал':it.o[0][1]+'+ ккал'}</div>`;
  d.onclick=()=>{document.querySelectorAll('.tile').forEach(t=>t.classList.remove('sel'));
   if(it.o.length===1){cur=null;document.getElementById('qty').style.display='none';
    if(cart[it.n])delete cart[it.n];else{cart[it.n]=it.o[0];d.classList.add('sel')}
    try{Telegram.WebApp.HapticFeedback.selectionChanged()}catch(e){}render();return}
+  if(it.cheese&&cart[it.n]){cur=i;cheeseChecked=cart[it.n][2];showQty();render();return}
   if(cart[it.n]||cur===i){delete cart[it.n];cur=null;document.getElementById('qty').style.display='none';render();return}
-  cur=i;showQty();render()};(it.d===1?grid2:it.d===2?grid3:grid).appendChild(d)});
+  cur=i;cheeseChecked=true;showQty();render()};(it.d===1?grid2:it.d===2?grid3:grid).appendChild(d)});
 function showQty(){const it=items[cur];document.getElementById('qty').style.display='block';
  document.getElementById('qtitle').textContent=(it.e?it.e+' ':'')+it.n+' — сколько?';const o=document.getElementById('opts');o.innerHTML='';
- it.o.forEach(([l,k])=>{const b=document.createElement('div');b.className='opt'+(cart[it.n]&&cart[it.n][0]===l?' sel':'');b.textContent=l+' · '+k;
-  b.onclick=()=>{if(cart[it.n]&&cart[it.n][0]===l)delete cart[it.n];else cart[it.n]=[l,k];
+ const wrap=document.getElementById('cheeseWrap'),check=document.getElementById('cheeseCheck');
+ wrap.style.display=it.cheese?'flex':'none';check.checked=cheeseChecked;
+ check.onchange=()=>{cheeseChecked=check.checked;if(cart[it.n]){const l=cart[it.n][0],opt=it.o.find(x=>x[0]===l);cart[it.n]=[l,opt[cheeseChecked?2:1],cheeseChecked]}showQty();render()};
+ it.o.forEach(([l,plain,withCheese])=>{const k=it.cheese?(cheeseChecked?withCheese:plain):plain;
+  const b=document.createElement('div');b.className='opt'+(cart[it.n]&&cart[it.n][0]===l?' sel':'');b.textContent=l+' · '+k;
+  b.onclick=()=>{if(cart[it.n]&&cart[it.n][0]===l)delete cart[it.n];else cart[it.n]=it.cheese?[l,k,cheeseChecked]:[l,k];
    try{Telegram.WebApp.HapticFeedback.selectionChanged()}catch(e){}showQty();render()};o.appendChild(b)});
  document.getElementById('qty').scrollIntoView({block:'nearest',behavior:'smooth'})}
 function render(){document.querySelectorAll('.tile').forEach((t,j)=>t.classList.toggle('sel',j===cur||!!cart[items[j].n]));
  const c=document.getElementById('cart');c.innerHTML='';let s=0;
- for(const[n,[l,k]]of Object.entries(cart)){s+=k;const li=document.createElement('li');const sp=document.createElement('span');sp.textContent=`${n} ${l} — ${k} ккал`;
+ for(const[n,[l,k,withCheese]]of Object.entries(cart)){s+=k;const li=document.createElement('li');const sp=document.createElement('span');sp.textContent=`${n}${n==='Хлебец'&&withCheese?' с творожным сыром':''} ${l} — ${k} ккал`;
   const x=document.createElement('button');x.className='rm';x.textContent='✕';x.onclick=()=>{delete cart[n];if(cur!==null&&items[cur].n===n)showQty();render()};
   li.append(x,sp);c.appendChild(li)}
  document.getElementById('total').textContent=s?`Итого ~${s} ккал`:'';
  document.getElementById('done').disabled=!Object.keys(cart).length}
 document.getElementById('done').onclick=()=>{const e=Object.entries(cart);if(!e.length)return;
- const text='перекус: '+e.map(([n,[l]])=>n.toLowerCase()+' '+l).join(', ');const r=document.getElementById('result');r.style.display='block';
+ const text='перекус: '+e.map(([n,[l,,withCheese]])=>(n==='Хлебец'&&withCheese?'хлебец с творожным сыром':n.toLowerCase())+' '+l).join(', ');const r=document.getElementById('result');r.style.display='block';
  const fromKeyboard=window.Telegram&&Telegram.WebApp.initData!==undefined&&!Telegram.WebApp.initDataUnsafe.query_id&&Telegram.WebApp.platform!=='unknown';
  try{if(!fromKeyboard)throw 0;Telegram.WebApp.sendData(text)}catch(x){r.textContent='Отсюда отправить нельзя — открой через кнопку «🍎 Перекус» внизу чата. Или напиши боту: «'+text+'»'}};
 try{Telegram.WebApp.ready();Telegram.WebApp.expand()}catch(e){}
